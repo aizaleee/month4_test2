@@ -1,0 +1,55 @@
+<!-- templates/posts/post_view.html -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Posts</h2>
+
+<!-- Search -->
+<form method="get">
+    <input type="text" name="q" placeholder="Search..." value="{{ request.GET.q }}">
+    
+    <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Search</button>
+</form>
+
+<hr>
+
+{% for post in posts %}
+    <div>
+        <h3>
+            <a href="{% url 'post_detail' post.pk %}">
+                {{ post.header }}
+            </a>
+        </h3>
+
+        <p>{{ post.content|truncatewords:20 }}</p>
+        <small>By {{ post.author }} | {{ post.created_at }}</small>
+        <hr>
+    </div>
+{% empty %}
+    <p>No posts found.</p>
+{% endfor %}
+
+<!-- Pagination -->
+<div>
+    {% if is_paginated %}
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+        {% endif %}
+
+        <span>Page {{ page_obj.number }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

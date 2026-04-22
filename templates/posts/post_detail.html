@@ -1,0 +1,63 @@
+<!-- templates/posts/post_detail.html -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ post.header }}</h1>
+
+<p>{{ post.content }}</p>
+
+<p>
+    <strong>Author:</strong> {{ post.author }} <br>
+    <strong>Created:</strong> {{ post.created_at }}
+</p>
+
+{% if post.image %}
+    <img src="{{ post.image.url }}" width="300">
+{% endif %}
+
+<hr>
+
+<!-- Categories -->
+<p>
+    Categories:
+    {% for cat in post.categories.all %}
+        {{ cat.name }}
+    {% endfor %}
+</p>
+
+<hr>
+
+<!-- Edit/Delete -->
+{% if user == post.author %}
+    <a href="{% url 'edit_post' post.pk %}">Edit</a>
+    <a href="{% url 'delete_post' post.pk %}">Delete</a>
+{% endif %}
+
+<hr>
+
+<h3>Comments</h3>
+
+{% for comment in post.comments.all %}
+    <div>
+        <p>{{ comment.text }}</p>
+        <small>By {{ comment.user }} | {{ comment.created_at }}</small>
+    </div>
+{% empty %}
+    <p>No comments yet.</p>
+{% endfor %}
+
+<hr>
+
+<!-- Comment form -->
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'add_comment' post.pk %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Add Comment</button>
+    </form>
+{% else %}
+    <p><a href="{% url 'login' %}">Login</a> to comment</p>
+{% endif %}
+
+{% endblock %}
